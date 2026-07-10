@@ -280,7 +280,13 @@ function drawPrintPreview(canvas, data) {
   const W = canvas.width, H = canvas.height;
   ctx.fillStyle = data.background || '#fff'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = '#f1dec8'; ctx.globalAlpha = 0.55;
-  for (let y = -12; y < H; y += 36) for (let x = -8; x < W; x += 36) ctx.strokeRect(x, y, 22, 28);
+  const motifSize = Math.min(W * 0.085, H * 0.13);
+  const motifGap = motifSize * 0.12;
+  for (let y = -motifSize * 0.35; y < H + motifSize; y += motifSize + motifGap) {
+    for (let x = -motifSize * 0.5; x < W + motifSize; x += motifSize + motifGap) {
+      drawPrintPreviewMotif(ctx, x, y, motifSize);
+    }
+  }
   ctx.globalAlpha = 1;
   const tileW = W * 0.247, tileH = H * 0.44, gap = W * 0.071;
   const x0 = (W - tileW * 3 - gap * 2) / 2, y0 = H * 0.087;
@@ -295,7 +301,25 @@ function drawPrintPreview(canvas, data) {
   ctx.fillText('The chosen mask and portrait text appear here.', W / 2, H * 0.712);
   ctx.fillStyle = '#1f1f1f';
   ctx.font = `${Math.round(H * 0.014)}px Arial, sans-serif`;
-  ctx.fillText('Sangamam India footer copy', W * 0.69, H * 0.865);
+  ctx.textAlign = 'right';
+  ctx.fillText('Sangamam India footer copy', W * 0.93, H * 0.865);
+}
+
+function drawPrintPreviewMotif(ctx, x, y, size) {
+  const softRadius = size * 0.5;
+  const tipRadius = size * 0.035;
+  ctx.beginPath();
+  ctx.moveTo(x + softRadius, y);
+  ctx.lineTo(x + size - tipRadius, y);
+  ctx.quadraticCurveTo(x + size, y, x + size, y + tipRadius);
+  ctx.lineTo(x + size, y + size - softRadius);
+  ctx.quadraticCurveTo(x + size, y + size, x + size - softRadius, y + size);
+  ctx.lineTo(x + softRadius, y + size);
+  ctx.quadraticCurveTo(x, y + size, x, y + size - softRadius);
+  ctx.lineTo(x, y + softRadius);
+  ctx.quadraticCurveTo(x, y, x + softRadius, y);
+  ctx.closePath();
+  ctx.stroke();
 }
 
 /* ------------------------------ Music ------------------------------ */

@@ -185,36 +185,36 @@ async function composeSheet(cfg, session, previewCanvas) {
 }
 
 function drawBackgroundPattern(ctx, W, H) {
-  const motifW = W * 0.085;
-  const motifH = H * 0.13;
-  const gapX = W * 0.006;
-  const gapY = H * 0.023;
+  const motifSize = Math.min(W * 0.085, H * 0.13);
+  const gap = motifSize * 0.12;
 
   ctx.save();
   ctx.strokeStyle = '#F1DEC8';
   ctx.lineWidth = Math.max(1, W * 0.00065);
   ctx.globalAlpha = 0.48;
 
-  for (let y = -motifH * 0.35; y < H + motifH; y += motifH + gapY) {
-    for (let x = -motifW * 0.5; x < W + motifW; x += motifW + gapX) {
-      drawRoundedMotif(ctx, x, y, motifW, motifH);
+  for (let y = -motifSize * 0.35; y < H + motifSize; y += motifSize + gap) {
+    for (let x = -motifSize * 0.5; x < W + motifSize; x += motifSize + gap) {
+      drawDiagonalTeardropMotif(ctx, x, y, motifSize);
     }
   }
   ctx.restore();
 }
 
-function drawRoundedMotif(ctx, x, y, w, h) {
-  const r = Math.min(w, h) * 0.28;
+function drawDiagonalTeardropMotif(ctx, x, y, size) {
+  const softRadius = size * 0.5;
+  const tipRadius = size * 0.035;
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r * 1.35);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r * 1.35);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.moveTo(x + softRadius, y);
+  ctx.lineTo(x + size - tipRadius, y);
+  ctx.quadraticCurveTo(x + size, y, x + size, y + tipRadius);
+  ctx.lineTo(x + size, y + size - softRadius);
+  ctx.quadraticCurveTo(x + size, y + size, x + size - softRadius, y + size);
+  ctx.lineTo(x + softRadius, y + size);
+  ctx.quadraticCurveTo(x, y + size, x, y + size - softRadius);
+  ctx.lineTo(x, y + softRadius);
+  ctx.quadraticCurveTo(x, y, x + softRadius, y);
+  ctx.closePath();
   ctx.stroke();
 }
 
@@ -296,9 +296,9 @@ function drawFooter(ctx, print, W, H) {
 
   ctx.save();
   ctx.fillStyle = print.footerColor || '#1F1F1F';
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'right';
   ctx.font = `${Math.round(H * 0.014)}px "Inter", sans-serif`;
-  wrapText(ctx, footer, W * 0.69, H * 0.865, W * 0.48, H * 0.019, 4, 'center');
+  wrapText(ctx, footer, W * 0.93, H * 0.865, W * 0.48, H * 0.019, 4, 'right');
   ctx.restore();
 }
 
